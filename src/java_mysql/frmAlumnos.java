@@ -1,78 +1,136 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
- */
 package java_mysql;
 
 import SERVICIO.AlumnoService;
 import MODELO.Alumno;
-import javax.swing.JOptionPane;
+import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.util.List;
 
+public class frmAlumnos extends JFrame {
 
-/**
- *
- * @author TRON2
- */
-public class frmAlumnos extends javax.swing.JFrame {
-
-    /**
-     * Creates new form frmAlumnos
-     */
-    private final AlumnoService  service = new AlumnoService();
+    private final AlumnoService service = new AlumnoService();
     private DefaultTableModel modelo;
-    
-    
+
+    // Componentes
+    private JTable tblAlumnos;
+    private JTextField txtId, txtNombre, txtEmail, txtEdad;
+    private JButton btnGuardar, btnActualizar, btnEliminar, btnLimpiar, btnVerListado, btnRegresar;
+
     public frmAlumnos() {
-        initComponents();
-         setLocationRelativeTo(null);
+        setTitle("Gestión de Alumnos");
+        setSize(800, 500);
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE); // solo se cierra esta ventana
+        setLayout(null); // layout manual
+
+        initComponentes();
         configurarTabla();
-        agregarListenerTabla(); 
+        agregarListenerTabla();
     }
-     private void configurarTabla() {
+
+    private void initComponentes() {
+        JLabel lblId = new JLabel("ID:");
+        lblId.setBounds(20, 20, 80, 25);
+        add(lblId);
+
+        txtId = new JTextField();
+        txtId.setBounds(120, 20, 150, 25);
+        txtId.setEditable(false);
+        add(txtId);
+
+        JLabel lblNombre = new JLabel("Nombre:");
+        lblNombre.setBounds(20, 60, 80, 25);
+        add(lblNombre);
+
+        txtNombre = new JTextField();
+        txtNombre.setBounds(120, 60, 150, 25);
+        add(txtNombre);
+
+        JLabel lblEmail = new JLabel("Email:");
+        lblEmail.setBounds(20, 100, 80, 25);
+        add(lblEmail);
+
+        txtEmail = new JTextField();
+        txtEmail.setBounds(120, 100, 150, 25);
+        add(txtEmail);
+
+        JLabel lblEdad = new JLabel("Edad:");
+        lblEdad.setBounds(20, 140, 80, 25);
+        add(lblEdad);
+
+        txtEdad = new JTextField();
+        txtEdad.setBounds(120, 140, 150, 25);
+        add(txtEdad);
+
+        btnGuardar = new JButton("Guardar");
+        btnGuardar.setBounds(20, 180, 120, 30);
+        btnGuardar.addActionListener(e -> guardarAlumno());
+        add(btnGuardar);
+
+        btnActualizar = new JButton("Actualizar");
+        btnActualizar.setBounds(150, 180, 120, 30);
+        btnActualizar.addActionListener(e -> actualizarAlumno());
+        add(btnActualizar);
+
+        btnEliminar = new JButton("Eliminar");
+        btnEliminar.setBounds(280, 180, 120, 30);
+        btnEliminar.addActionListener(e -> eliminarAlumno());
+        add(btnEliminar);
+
+        btnLimpiar = new JButton("Limpiar Campos");
+        btnLimpiar.setBounds(410, 180, 150, 30);
+        btnLimpiar.addActionListener(e -> limpiarFormulario());
+        add(btnLimpiar);
+
+        btnVerListado = new JButton("Ver Listado");
+        btnVerListado.setBounds(570, 180, 150, 30);
+        btnVerListado.addActionListener(e -> cargarTabla());
+        add(btnVerListado);
+
+        btnRegresar = new JButton("Regresar al Menú Principal");
+        btnRegresar.setBounds(20, 420, 220, 30);
+        btnRegresar.addActionListener(e -> this.dispose());
+        add(btnRegresar);
+
+        tblAlumnos = new JTable();
+        JScrollPane scroll = new JScrollPane(tblAlumnos);
+        scroll.setBounds(20, 220, 740, 180);
+        add(scroll);
+    }
+
+    private void configurarTabla() {
         modelo = new DefaultTableModel(new Object[]{"ID", "Nombre", "Email", "Edad"}, 0) {
-            @Override public boolean isCellEditable(int r, int c) { return false; }
+            @Override public boolean isCellEditable(int row, int column) { return false; }
         };
         tblAlumnos.setModel(modelo);
     }
-     
+
     private void agregarListenerTabla() {
-    tblAlumnos.getSelectionModel().addListSelectionListener(event -> {
-        if (!event.getValueIsAdjusting() && tblAlumnos.getSelectedRow() != -1) {
-            int fila = tblAlumnos.getSelectedRow();
-            txtId.setText(modelo.getValueAt(fila, 0).toString());
-            txtNombre.setText(modelo.getValueAt(fila, 1).toString());
-            txtEmail.setText(modelo.getValueAt(fila, 2).toString());
-            txtEdad.setText(modelo.getValueAt(fila, 3).toString());
-
-            btnGuardar.setEnabled(false); // <--- deshabilita Guardar al seleccionar
-        }
-    });
-}
-
-
-     
-     private void cargarTabla() {
-    try {
-        // Limpiar la tabla antes de cargar
-        modelo.setRowCount(0);
-
-        // Llamamos al DAO para listar todos los alumnos
-        AlumnoService service = new AlumnoService();
-        for (Alumno a : service.listarTodos()) { // <-- necesitamos este método en AlumnoService
-            modelo.addRow(new Object[]{
-                a.getId(),
-                a.getNombre(),
-                a.getEmail(),
-                a.getEdad()
-            });
-        }
-    } catch (Exception e) {
-        mostrarError(e);
+        tblAlumnos.getSelectionModel().addListSelectionListener(event -> {
+            if (!event.getValueIsAdjusting() && tblAlumnos.getSelectedRow() != -1) {
+                int fila = tblAlumnos.getSelectedRow();
+                txtId.setText(modelo.getValueAt(fila, 0).toString());
+                txtNombre.setText(modelo.getValueAt(fila, 1).toString());
+                txtEmail.setText(modelo.getValueAt(fila, 2).toString());
+                txtEdad.setText(modelo.getValueAt(fila, 3).toString());
+                btnGuardar.setEnabled(false);
+            }
+        });
     }
-}
 
-     
+    private void cargarTabla() {
+        try {
+            modelo.setRowCount(0);
+            List<Alumno> lista = service.listarTodos();
+            for (Alumno a : lista) {
+                modelo.addRow(new Object[]{a.getId(), a.getNombre(), a.getEmail(), a.getEdad()});
+            }
+        } catch (Exception e) {
+            mostrarError(e);
+        }
+    }
+
     private void limpiarFormulario() {
         txtId.setText("");
         txtNombre.setText("");
@@ -80,277 +138,56 @@ public class frmAlumnos extends javax.swing.JFrame {
         txtEdad.setText("");
         txtNombre.requestFocus();
         tblAlumnos.clearSelection();
-        btnGuardar.setEnabled(true); // <--- habilita Guardar
+        btnGuardar.setEnabled(true);
     }
 
-
-    
-    
-    /**
-     * This method is called from within the constructor to initialize the form.
-     * WARNING: Do NOT modify this code. The content of this method is always
-     * regenerated by the Form Editor.
-     */
-    @SuppressWarnings("unchecked")
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
-
-        txtId = new javax.swing.JTextField();
-        txtNombre = new javax.swing.JTextField();
-        txtEmail = new javax.swing.JTextField();
-        txtEdad = new javax.swing.JTextField();
-        jLabel1 = new javax.swing.JLabel();
-        jLabel2 = new javax.swing.JLabel();
-        jLabel3 = new javax.swing.JLabel();
-        jLabel4 = new javax.swing.JLabel();
-        jScrollPane1 = new javax.swing.JScrollPane();
-        tblAlumnos = new javax.swing.JTable();
-        btnLimpiar = new javax.swing.JButton();
-        btnGuardar = new javax.swing.JButton();
-        btnActualizar = new javax.swing.JButton();
-        btnEliminar = new javax.swing.JButton();
-        jButton1 = new javax.swing.JButton();
-
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-
-        jLabel1.setText("ID");
-
-        jLabel2.setText("NOMBRE");
-
-        jLabel3.setText("EMAIL");
-
-        jLabel4.setText("EDAD");
-
-        tblAlumnos.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
-            },
-            new String [] {
-                "Title 1", "Title 2", "Title 3", "Title 4"
-            }
-        ));
-        jScrollPane1.setViewportView(tblAlumnos);
-
-        btnLimpiar.setText("Limpiar Campos");
-        btnLimpiar.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnLimpiarActionPerformed(evt);
-            }
-        });
-
-        btnGuardar.setText("Guardar");
-        btnGuardar.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnGuardarActionPerformed(evt);
-            }
-        });
-
-        btnActualizar.setText("Actualizar");
-        btnActualizar.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnActualizarActionPerformed(evt);
-            }
-        });
-
-        btnEliminar.setText("Eliminar");
-        btnEliminar.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnEliminarActionPerformed(evt);
-            }
-        });
-
-        jButton1.setText("Ver Listado");
-        jButton1.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton1ActionPerformed(evt);
-            }
-        });
-
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGap(18, 18, 18)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                        .addComponent(jLabel1)
-                        .addComponent(jLabel2)
-                        .addComponent(jLabel3)
-                        .addComponent(jLabel4)
-                        .addComponent(btnLimpiar))
-                    .addComponent(jButton1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 116, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(txtId)
-                            .addComponent(txtNombre)
-                            .addComponent(txtEmail)
-                            .addComponent(txtEdad, javax.swing.GroupLayout.DEFAULT_SIZE, 173, Short.MAX_VALUE))
-                        .addGap(18, 18, 18))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addComponent(btnActualizar, javax.swing.GroupLayout.PREFERRED_SIZE, 105, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(btnGuardar, javax.swing.GroupLayout.PREFERRED_SIZE, 105, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(btnEliminar, javax.swing.GroupLayout.PREFERRED_SIZE, 105, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(32, 32, 32)))
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGroup(layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(txtId, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel1))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(txtNombre, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel2))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(txtEmail, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel3))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(txtEdad, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel4))
-                        .addGap(34, 34, 34)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(btnLimpiar)
-                            .addComponent(btnGuardar))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(btnActualizar)
-                            .addComponent(jButton1))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnEliminar)))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
-
-        pack();
-    }// </editor-fold>//GEN-END:initComponents
-
-    private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
-        // TODO add your handling code here:
-          try {
-            String nombre = txtNombre.getText().trim();
-            String email  = txtEmail.getText().trim();
-            int edad      = Integer.parseInt(txtEdad.getText().trim());
-            service.guardarNuevo(nombre, email, edad);
-                cargarTabla(); // <-- inserta esta línea aquí
-                limpiarFormulario();
-                JOptionPane.showMessageDialog(this, "Alumno guardado.");
-        } catch (Exception e) { mostrarError(e); }
-        
-        
-    }//GEN-LAST:event_btnGuardarActionPerformed
-
-    private void btnActualizarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnActualizarActionPerformed
-        // TODO add your handling code here:
+    private void guardarAlumno() {
         try {
-        int id = Integer.parseInt(txtId.getText().trim());
-        String nombre = txtNombre.getText().trim();
-        String email = txtEmail.getText().trim();
-        int edad = Integer.parseInt(txtEdad.getText().trim());
+            String nombre = txtNombre.getText().trim();
+            String email = txtEmail.getText().trim();
+            int edad = Integer.parseInt(txtEdad.getText().trim());
+            service.guardarNuevo(nombre, email, edad);
+            cargarTabla();
+            limpiarFormulario();
+            JOptionPane.showMessageDialog(this, "Alumno guardado.");
+        } catch (Exception e) {
+            mostrarError(e);
+        }
+    }
 
-        service.actualizarAlumno(id, nombre, email, edad);
-        cargarTabla();
-        limpiarFormulario();
-        JOptionPane.showMessageDialog(this, "Alumno actualizado.");
-            } catch (NumberFormatException nfe) {
-                JOptionPane.showMessageDialog(this, "ID y Edad deben ser números.", "Error", JOptionPane.ERROR_MESSAGE);
-            } catch (Exception e) {
-                mostrarError(e);
-            }
-    }//GEN-LAST:event_btnActualizarActionPerformed
+    private void actualizarAlumno() {
+        try {
+            int id = Integer.parseInt(txtId.getText().trim());
+            String nombre = txtNombre.getText().trim();
+            String email = txtEmail.getText().trim();
+            int edad = Integer.parseInt(txtEdad.getText().trim());
+            service.actualizarAlumno(id, nombre, email, edad);
+            cargarTabla();
+            limpiarFormulario();
+            JOptionPane.showMessageDialog(this, "Alumno actualizado.");
+        } catch (Exception e) {
+            mostrarError(e);
+        }
+    }
 
-    private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
-        // TODO add your handling code here:
+    private void eliminarAlumno() {
         try {
             int id = Integer.parseInt(txtId.getText().trim());
             service.eliminarAlumno(id);
-            limpiarFormulario();
             cargarTabla();
+            limpiarFormulario();
             JOptionPane.showMessageDialog(this, "Alumno eliminado.");
         } catch (Exception e) {
             mostrarError(e);
         }
-    }//GEN-LAST:event_btnEliminarActionPerformed
-
-    private void btnLimpiarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarActionPerformed
-        // TODO add your handling code here:
-        limpiarFormulario();
-    }//GEN-LAST:event_btnLimpiarActionPerformed
-
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        // TODO add your handling code here:
-        cargarTabla(); // Carga todos los alumnos en la tabla
-         limpiarFormulario();
-    }//GEN-LAST:event_jButton1ActionPerformed
+    }
 
     private void mostrarError(Exception e) {
         e.printStackTrace();
         JOptionPane.showMessageDialog(this, e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
     }
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ClassNotFoundException ex) {
-            java.util.logging.Logger.getLogger(frmAlumnos.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (InstantiationException ex) {
-            java.util.logging.Logger.getLogger(frmAlumnos.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (IllegalAccessException ex) {
-            java.util.logging.Logger.getLogger(frmAlumnos.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(frmAlumnos.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
 
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            public void run() {
-                new frmAlumnos().setVisible(true);
-            }
-        });
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new frmAlumnos().setVisible(true));
     }
-
-    // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnActualizar;
-    private javax.swing.JButton btnEliminar;
-    private javax.swing.JButton btnGuardar;
-    private javax.swing.JButton btnLimpiar;
-    private javax.swing.JButton jButton1;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
-    private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTable tblAlumnos;
-    private javax.swing.JTextField txtEdad;
-    private javax.swing.JTextField txtEmail;
-    private javax.swing.JTextField txtId;
-    private javax.swing.JTextField txtNombre;
-    // End of variables declaration//GEN-END:variables
 }
